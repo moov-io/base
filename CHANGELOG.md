@@ -1,9 +1,13 @@
-## Unreleased
+## v0.68.4 (Released 2026-12-02)
 
 IMPROVEMENTS
 
 - docs: add a package list, a quick start, testing steps and a complete environment variable table
 - docs: fix the admin, log, config and telemetry examples so they compile
+
+BUILD
+
+- Update the Go dependencies to their latest versions
 
 ## Releases
 
