@@ -12,14 +12,14 @@ import (
 // Go-kit logging has a failure case if you attempt to throw any values into it.
 // This is a way to guard our developers from having to worry about error cases of the lower logging framework.
 type Valuer interface {
-	getValue() interface{}
+	Value() interface{}
 }
 
 type any struct {
 	value interface{}
 }
 
-func (a *any) getValue() interface{} {
+func (a *any) Value() interface{} {
 	return a.value
 }
 

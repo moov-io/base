@@ -190,7 +190,7 @@ func (l *logger) With(ctxs ...Context) (out Logger) {
 func (l *logger) Details() map[string]interface{} {
 	m := make(map[string]interface{}, len(l.ctx))
 	for k, v := range l.ctx {
-		m[k] = v.getValue()
+		m[k] = v.Value()
 	}
 	return m
 }
@@ -252,13 +252,17 @@ func (l *logger) Send() {
 
 func (l *logger) LogError(err error) LoggedError {
 	l.Set("errored", Bool(true)).Log(err.Error())
-	return LoggedError{err}
+	return NewLoggedError(err)
 }
 
 // LogError logs the error or creates a new one using the msg if `err` is nil and returns it.
 func (l *logger) LogErrorf(format string, args ...interface{}) LoggedError {
 	err := fmt.Errorf(format, args...)
 	return l.LogError(err)
+}
+
+func NewLoggedError(err error) LoggedError {
+	return LoggedError{err}
 }
 
 type LoggedError struct {
