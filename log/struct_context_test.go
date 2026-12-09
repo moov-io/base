@@ -43,13 +43,13 @@ func TestStructContext(t *testing.T) {
 	fields := ctx.Context()
 
 	require.Equal(t, 8, len(fields))
-	require.Equal(t, "John Doe", fields["name"].getValue())
-	require.Equal(t, int64(30), fields["age"].getValue())
-	require.Equal(t, "john@example.com", fields["email"].getValue())
-	require.Equal(t, now.Format(time.RFC3339Nano), fields["created_at"].getValue())
-	require.Equal(t, "123 Main St", fields["address.street"].getValue())
-	require.Equal(t, "New York", fields["address.city"].getValue())
-	require.Equal(t, "USA", fields["address.country"].getValue())
+	require.Equal(t, "John Doe", fields["name"].Value())
+	require.Equal(t, int64(30), fields["age"].Value())
+	require.Equal(t, "john@example.com", fields["email"].Value())
+	require.Equal(t, now.Format(time.RFC3339Nano), fields["created_at"].Value())
+	require.Equal(t, "123 Main St", fields["address.street"].Value())
+	require.Equal(t, "New York", fields["address.city"].Value())
+	require.Equal(t, "USA", fields["address.country"].Value())
 	require.Contains(t, fields, "address") // The struct itself is also included
 	require.NotContains(t, fields, "Hidden")
 	require.NotContains(t, fields, "address.zip_code") // Should be omitted as it's empty
@@ -59,13 +59,13 @@ func TestStructContext(t *testing.T) {
 	fields = ctx.Context()
 
 	require.Equal(t, 8, len(fields))
-	require.Equal(t, "John Doe", fields["user.name"].getValue())
-	require.Equal(t, int64(30), fields["user.age"].getValue())
-	require.Equal(t, "john@example.com", fields["user.email"].getValue())
-	require.Equal(t, now.Format(time.RFC3339Nano), fields["user.created_at"].getValue())
-	require.Equal(t, "123 Main St", fields["user.address.street"].getValue())
-	require.Equal(t, "New York", fields["user.address.city"].getValue())
-	require.Equal(t, "USA", fields["user.address.country"].getValue())
+	require.Equal(t, "John Doe", fields["user.name"].Value())
+	require.Equal(t, int64(30), fields["user.age"].Value())
+	require.Equal(t, "john@example.com", fields["user.email"].Value())
+	require.Equal(t, now.Format(time.RFC3339Nano), fields["user.created_at"].Value())
+	require.Equal(t, "123 Main St", fields["user.address.street"].Value())
+	require.Equal(t, "New York", fields["user.address.city"].Value())
+	require.Equal(t, "USA", fields["user.address.country"].Value())
 	require.Contains(t, fields, "user.address") // The struct itself is also included
 
 	// Test with nil value
@@ -82,7 +82,7 @@ func TestStructContext(t *testing.T) {
 	ctx = StructContext(&p)
 	fields = ctx.Context()
 	require.Equal(t, 7, len(fields)) // email is empty and omitted
-	require.Equal(t, "John Doe", fields["name"].getValue())
+	require.Equal(t, "John Doe", fields["name"].Value())
 
 	// Test nested pointer structs
 	type Department struct {
@@ -110,7 +110,7 @@ func TestStructContext(t *testing.T) {
 	require.Equal(t, 3, len(fields))
 	require.Contains(t, fields, "company")
 	require.Contains(t, fields, "company.department")
-	require.Equal(t, "Engineering", fields["company.department.name"].getValue())
+	require.Equal(t, "Engineering", fields["company.department.name"].Value())
 
 	// Test struct without log tag is not included
 	type TeamMember struct {
@@ -132,7 +132,7 @@ func TestStructContext(t *testing.T) {
 	ctx = StructContext(team)
 	fields = ctx.Context()
 	require.Equal(t, 1, len(fields))
-	require.Equal(t, "Developer", fields["role"].getValue())
+	require.Equal(t, "Developer", fields["role"].Value())
 	require.NotContains(t, fields, "employee.company.department.name")
 
 	// Test with various value types
@@ -161,14 +161,14 @@ func TestStructContext(t *testing.T) {
 	ctx = StructContext(allTypes)
 	fields = ctx.Context()
 	require.Equal(t, 8, len(fields))
-	require.Equal(t, true, fields["bool"].getValue())
-	require.Equal(t, int64(42), fields["int"].getValue())
-	require.Equal(t, int64(9223372036854775807), fields["int64"].getValue())
-	require.Equal(t, uint64(42), fields["uint"].getValue())
-	require.Equal(t, uint64(18446744073709551615), fields["uint64"].getValue())
-	require.Equal(t, float32(3.14), fields["float32"].getValue())
-	require.Equal(t, float64(2.71828), fields["float64"].getValue())
-	require.Equal(t, "hello", fields["string"].getValue())
+	require.Equal(t, true, fields["bool"].Value())
+	require.Equal(t, int64(42), fields["int"].Value())
+	require.Equal(t, int64(9223372036854775807), fields["int64"].Value())
+	require.Equal(t, uint64(42), fields["uint"].Value())
+	require.Equal(t, uint64(18446744073709551615), fields["uint64"].Value())
+	require.Equal(t, float32(3.14), fields["float32"].Value())
+	require.Equal(t, float64(2.71828), fields["float64"].Value())
+	require.Equal(t, "hello", fields["string"].Value())
 }
 
 func TestStructContextWithTag(t *testing.T) {
@@ -201,9 +201,9 @@ func TestStructContextWithTag(t *testing.T) {
 	require.NotContains(t, fields, "description") // Should be omitted as it's empty with omitempty
 
 	// Verify values
-	require.Equal(t, int64(123), fields["product_id"].getValue())
-	require.Equal(t, "Test Product", fields["product_name"].getValue())
-	require.Equal(t, float64(29.99), fields["price"].getValue())
+	require.Equal(t, int64(123), fields["product_id"].Value())
+	require.Equal(t, "Test Product", fields["product_name"].Value())
+	require.Equal(t, float64(29.99), fields["price"].Value())
 
 	// Test with both custom tag and prefix
 	ctx = StructContext(product, WithTag("otel"), WithPrefix("item"))
