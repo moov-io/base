@@ -127,34 +127,24 @@ func ExecRetryable[R any](ctx context.Context, closure func(ctx context.Context)
 		params.MaxDuration = params.MinDuration * 10 // Default max to 10x min
 	}
 
-	tryFunc := func(ctx context.Context, attemptNum int) (R, error) {
-		tryCtx, span := telemetry.StartSpan(ctx, "try",
-			trace.WithAttributes(
-				attribute.Int("attempt", attemptNum),
-				attribute.Int("max_attempts", params.MaxAttempts),
-			),
-		)
-		defer span.End()
-		return closure(tryCtx)
-	}
-
 	for i := range params.MaxAttempts {
 		attempt := i + 1
-		retVal, err = tryFunc(ctx, attempt)
+		retVal, err = closure(ctx)
 
 		// no error means success - break out
 		if err == nil {
 			break
 		}
 
-		// if the error doesn't have one of the flags do not retry, instead return the error
+		telemetry.SpanFromContext(ctx).RecordError(err, trace.WithAttributes(
+			attribute.Int("attempt", attempt),
+			attribute.Int("max_attempts", params.MaxAttempts),
+		))
 		if !params.ShouldRetry(err) {
 			return retVal, err
 		}
 
-		// record event if we'll be attempting retries
 		err = fmt.Errorf("try %d of %d: %w", attempt, params.MaxAttempts, err)
-		telemetry.AddEvent(ctx, err.Error())
 
 		if attempt != params.MaxAttempts {
 			// If error and we haven't hit max tries,
