@@ -8,6 +8,9 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/otel/attribute"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/trace"
 	"golang.org/x/time/rate"
 )
 
@@ -30,8 +33,11 @@ func TestExecRetryable(t *testing.T) {
 	})
 
 	t.Run("Retryable failure with success before last retry", func(t *testing.T) {
+		ctx, span := sdktrace.NewTracerProvider().Tracer("test").Start(ctx, "operation")
+		defer span.End()
 		attempts := 0
 		closure := func(ctx context.Context) (string, error) {
+			require.Same(t, span, trace.SpanFromContext(ctx))
 			attempts++
 			if attempts < 3 {
 				return "", errors.New("retryable error")
@@ -50,6 +56,13 @@ func TestExecRetryable(t *testing.T) {
 		require.NoErrorf(t, err, "Expected success, got error: %v", err)
 		require.Equalf(t, "success", result, "Expected result 'success', got: %v", result)
 		require.Equal(t, 3, attempts, "Expected 3 attempts")
+		events := span.(sdktrace.ReadOnlySpan).Events()
+		require.Len(t, events, 2)
+		for i, event := range events {
+			require.Equal(t, "exception", event.Name)
+			require.Contains(t, event.Attributes, attribute.Int("attempt", i+1))
+			require.Contains(t, event.Attributes, attribute.Int("max_attempts", 3))
+		}
 		// Check approximate backoff time (2 backoffs: ~10-50ms *1 + ~10-50ms *2)
 		minElapsed := params.MinDuration*1 + params.MinDuration*2
 		maxElapsed := params.MaxDuration*1 + params.MaxDuration*2 + 50*time.Millisecond // Overhead allowance
@@ -58,6 +71,8 @@ func TestExecRetryable(t *testing.T) {
 	})
 
 	t.Run("Non-retryable failure", func(t *testing.T) {
+		ctx, span := sdktrace.NewTracerProvider().Tracer("test").Start(ctx, "operation")
+		defer span.End()
 		closure := func(ctx context.Context) (string, error) {
 			return "", errors.New("non-retryable error")
 		}
@@ -71,6 +86,7 @@ func TestExecRetryable(t *testing.T) {
 		require.Errorf(t, err, "Expected non-retryable error, got: %v", err)
 		require.Empty(t, result)
 		require.Equal(t, "non-retryable error", err.Error())
+		require.Len(t, span.(sdktrace.ReadOnlySpan).Events(), 1)
 	})
 
 	t.Run("Retryable failures exceeding MaxAttempts", func(t *testing.T) {
