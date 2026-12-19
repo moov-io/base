@@ -579,3 +579,57 @@ func TestTime_AddBankingTime(t *testing.T) {
 		})
 	}
 }
+
+func TestTime__UnmarshalJSONCalendar(t *testing.T) {
+	cases := []struct {
+		name        string
+		raw         string
+		wantHoliday bool
+		wantBizDay  bool
+		wantBankDay bool
+		nextBizDay  string
+	}{
+		{
+			name:        "iso8601 business day UTC",
+			raw:         `"2026-12-18T12:00:00Z"`,
+			wantHoliday: false,
+			wantBizDay:  true,
+			wantBankDay: true,
+			nextBizDay:  "2026-12-21T12:00:00Z",
+		},
+		{
+			name:        "iso8601 federal holiday with offset",
+			raw:         `"2026-11-26T12:00:00-05:00"`,
+			wantHoliday: true,
+			wantBizDay:  false,
+			wantBankDay: false,
+			nextBizDay:  "2026-11-27T17:00:00Z",
+		},
+		{
+			name:        "fractional seconds truncated to UTC",
+			raw:         `"2026-12-18T12:00:00.500Z"`,
+			wantHoliday: false,
+			wantBizDay:  true,
+			wantBankDay: true,
+			nextBizDay:  "2026-12-21T12:00:00Z",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var got Time
+			require.NoError(t, json.Unmarshal([]byte(tc.raw), &got))
+			require.Zero(t, got.Nanosecond())
+			require.Equal(t, time.UTC, got.Location())
+			require.Equal(t, tc.wantHoliday, got.IsHoliday())
+			require.Equal(t, tc.wantBizDay, got.IsBusinessDay())
+			require.Equal(t, tc.wantBankDay, got.IsBankingDay())
+			if tc.wantHoliday {
+				require.NotNil(t, got.GetHoliday())
+			} else {
+				require.Nil(t, got.GetHoliday())
+			}
+			require.Equal(t, tc.nextBizDay, got.AddBusinessDay(1).Format(time.RFC3339))
+		})
+	}
+}

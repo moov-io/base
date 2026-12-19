@@ -83,10 +83,9 @@ func (t *Time) UnmarshalJSON(data []byte) error {
 	if err != nil || tt.IsZero() {
 		// Try in RFC3339 format (default Go time)
 		tt, _ = time.Parse(time.RFC3339, string(data))
-		*t = NewTime(tt)
 	}
 
-	t.Time = tt.UTC().Truncate(1 * time.Second) // convert to UTC and drop millis
+	*t = NewTime(tt.UTC().Truncate(1 * time.Second)) // convert to UTC and drop millis
 
 	return nil
 }
