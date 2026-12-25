@@ -1,7 +1,8 @@
 moov-io/base
 ===
 [![GoDoc](https://godoc.org/github.com/moov-io/base?status.svg)](https://pkg.go.dev/github.com/moov-io/base)
-[![Build Status](https://github.com/moov-io/base/workflows/Go/badge.svg)](https://github.com/moov-io/base/actions)
+[![Go (CGO Enabled)](https://github.com/moov-io/base/actions/workflows/cgo.yml/badge.svg)](https://github.com/moov-io/base/actions/workflows/cgo.yml)
+[![Go (Non-CGO)](https://github.com/moov-io/base/actions/workflows/nocgo.yml/badge.svg)](https://github.com/moov-io/base/actions/workflows/nocgo.yml)
 [![Go Report Card](https://goreportcard.com/badge/github.com/moov-io/base)](https://goreportcard.com/report/github.com/moov-io/base)
 [![Apache 2 licensed](https://img.shields.io/badge/license-Apache2-blue.svg)](https://raw.githubusercontent.com/moov-io/base/master/LICENSE)
 
@@ -15,7 +16,7 @@ Package `github.com/moov-io/base` implements core libraries used in multiple Moo
 | [admin](https://pkg.go.dev/github.com/moov-io/base/admin) | HTTP server for liveness, readiness, Prometheus metrics and pprof. See [admin/README.md](admin/README.md). |
 | [build](https://pkg.go.dev/github.com/moov-io/base/build) | Logs Go module and build information |
 | [config](https://pkg.go.dev/github.com/moov-io/base/config) | Loads YAML defaults and optional `APP_CONFIG` / `APP_CONFIG_SECRETS` overlays. See [config/README.md](config/README.md). |
-| [database](https://pkg.go.dev/github.com/moov-io/base/database) | MySQL, PostgreSQL and Spanner connections and migrations |
+| [database](https://pkg.go.dev/github.com/moov-io/base/database) | MySQL, PostgreSQL and Spanner connections and migrations. See [database/README.md](database/README.md). |
 | [docker](https://pkg.go.dev/github.com/moov-io/base/docker) | Reports whether the `docker` binary is on `PATH` |
 | [http](https://pkg.go.dev/github.com/moov-io/base/http) | Problem responses, CORS and request logging for Moov services |
 | [http/bind](https://pkg.go.dev/github.com/moov-io/base/http/bind) | Well-known local bind addresses for Moov services |
@@ -24,7 +25,7 @@ Package `github.com/moov-io/base` implements core libraries used in multiple Moo
 | [mask](https://pkg.go.dev/github.com/moov-io/base/mask) | Masks passwords for log output |
 | [randx](https://pkg.go.dev/github.com/moov-io/base/randx) | Random integers in a range |
 | [ratex](https://pkg.go.dev/github.com/moov-io/base/ratex) | Rate limiting and retry helpers |
-| [sql](https://pkg.go.dev/github.com/moov-io/base/sql) | Observed `database/sql` helpers |
+| [sql](https://pkg.go.dev/github.com/moov-io/base/sql) | Observed `database/sql` helpers. See [sql/README.md](sql/README.md). |
 | [stime](https://pkg.go.dev/github.com/moov-io/base/stime) | `TimeService` with system and static clocks |
 | [strx](https://pkg.go.dev/github.com/moov-io/base/strx) | Small string helpers (`Or`, `Yes`) |
 | [telemetry](https://pkg.go.dev/github.com/moov-io/base/telemetry) | OpenTelemetry setup. See [telemetry/README.md](telemetry/README.md). |
@@ -39,10 +40,21 @@ To add the module to your service:
 
 ```
 go get github.com/moov-io/base@latest
+```
+
+Then add an import to your code, for example:
+
+```go
+import "github.com/moov-io/base/admin"
+```
+
+Then run:
+
+```
 go mod tidy
 ```
 
-`go get github.com/moov-io/base@latest` records the root module. Import a subpackage (for example `github.com/moov-io/base/admin`) and run `go mod tidy` so that the subpackage dependencies are added to `go.sum`.
+`go get github.com/moov-io/base@latest` records the root module. If you run `go mod tidy` before you add an import, `go mod tidy` removes the module again. After you import a subpackage (for example `github.com/moov-io/base/admin`), `go mod tidy` adds the subpackage dependencies to `go.sum`.
 
 To clone the repository:
 
@@ -132,11 +144,11 @@ To run the integration tests:
 
 ## Getting Help
 
- channel | info
- ------- | -------
-Twitter [@moov](https://twitter.com/moov)	| You can follow Moov.io's Twitter feed to get updates on our project(s). You can also tweet us questions or just share blogs or stories.
-[GitHub Issue](https://github.com/moov-io/base/issues) | If you are able to reproduce a problem please open a GitHub Issue under the specific project that caused the error.
-[moov-io slack](https://slack.moov.io/) | Join our slack channel to have an interactive discussion about the development of the project.
+| Channel | Info |
+| ------- | ------- |
+| Twitter [@moov](https://twitter.com/moov) | You can follow Moov.io's Twitter feed to get updates on our project(s). You can also tweet us questions or just share blogs or stories. |
+| [GitHub Issue](https://github.com/moov-io/base/issues) | If you are able to reproduce a problem please open a GitHub Issue under the specific project that caused the error. |
+| [moov-io slack](https://slack.moov.io/) | Join our slack channel to have an interactive discussion about the development of the project. |
 
 ## Supported and Tested Platforms
 

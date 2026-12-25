@@ -1,3 +1,45 @@
+## Unreleased
+
+IMPROVEMENTS
+
+- docs: add README files for the database and sql packages
+- docs: fix the build badges, the module install steps and the Getting Help table in the README
+- docs: print spans in the telemetry README example, correct the package documentation, remove the obsolete docker-compose version and document `make clean` for the mysql image
+
+## v0.69.3 (Released 2026-12-22)
+
+BUG FIXES
+
+- time: initialize the calendar when unmarshaling valid JSON timestamps (#590)
+
+BUILD
+
+- Update `github.com/rickar/cal/v2` to v2.1.38 (#591)
+- Update `github.com/go-viper/mapstructure/v2` to v2.6.0 (#592)
+- Update the GitHub Actions workflow dependencies (#593)
+
+## v0.69.2 (Tagged 2026-12-18)
+
+IMPROVEMENTS
+
+- ratex: record failed retry attempts on the caller span (#589)
+
+## v0.69.1 (Released 2026-12-15)
+
+BUILD
+
+- Update dependencies: alloydbconn (#586), go-sql-spanner and grpc (#587), cal (#588)
+
+## v0.69.0 (Released 2026-12-10)
+
+ADDITIONS
+
+- log: export `Valuer.Value` and add `NewLoggedError` for custom loggers (#584)
+
+BUILD
+
+- Update dependencies: grpc (#585), cal (#581), opentelemetry-go (#580), gax-go (#579)
+
 ## v0.68.4 (Released 2026-12-02)
 
 IMPROVEMENTS
