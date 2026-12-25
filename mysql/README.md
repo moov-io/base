@@ -15,6 +15,8 @@ make build
 
 `make build` builds the image, starts a container, waits until MySQL is ready, stops the container and commits the result as `mysql-volumeless:26.10` and `moov/mysql-volumeless:26.10`.
 
+After `make build`, the stopped `mysql-volumeless` container stays on the host. Run `make clean` to remove stopped `mysql-volumeless` containers.
+
 Final step is to push image to docker hub:
 
 ```

@@ -77,6 +77,7 @@ func main() {
 	ctx := context.Background()
 	shutdown, err := telemetry.SetupTelemetry(ctx, telemetry.Config{
 		ServiceName: "example-service",
+		Stdout:      true, // Print spans to stdout. Without an exporter, spans are discarded.
 	}, "v1.0.0")
 	if err != nil {
 		panic(err)
@@ -99,6 +100,8 @@ func doWork(ctx context.Context) error {
 	return nil
 }
 ```
+
+The example sets `Stdout: true`, so the spans print to stdout when `OTEL_EXPORTER_OTLP_ENDPOINT` and `HONEYCOMB_API_KEY` are not set. If no exporter is configured, `SetupTelemetry` uses a discard exporter and the spans are dropped.
 
 `StartSpan` creates a child span when `ctx` already holds a span, or a root span otherwise. End every span. `RecordError` records the error on the current span and returns it. `SpanFromContext` and `AddEvent` are also available.
 
