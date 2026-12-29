@@ -1,3 +1,8 @@
+## v0.69.4 (Released 2026-12-29)
+
+- Update github.com/jackc/pgx/v5 to v5.14.0 ([#594](https://github.com/moov-io/base/pull/594)).
+- Update github.com/jackc/pgx/v5 to v5.14.1 ([#597](https://github.com/moov-io/base/pull/597)).
+
 ## v0.68.4 (Released 2026-12-02)
 
 IMPROVEMENTS
